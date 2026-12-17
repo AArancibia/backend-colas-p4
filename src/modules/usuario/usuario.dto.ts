@@ -2,6 +2,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty } from 'class-validator';
 import { Ventanilla } from '../ventanilla/ventanilla.entity';
 
+export class UsuarioRegisterDTO {
+  @IsNotEmpty()
+  username: string;
+}
+
 export class UsuarioDTO {
   @IsNotEmpty()
   username: string;

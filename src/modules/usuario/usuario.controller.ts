@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { UsuarioService } from './usuario.service';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { UsuarioDTO, UsuarioRO } from './usuario.dto';
+import { UsuarioDTO, UsuarioRegisterDTO, UsuarioRO } from './usuario.dto';
 import { VentanillaService } from '../ventanilla/ventanilla.service';
 
 @ApiTags('Usuario')
@@ -13,7 +13,7 @@ export class UsuarioController {
   ) {}
 
   @Post('registrar')
-  crearUsuario(@Body() auth: UsuarioDTO) {
+  crearUsuario(@Body() auth: UsuarioRegisterDTO) {
     return this.usuarioService.registrar(auth);
   }
 

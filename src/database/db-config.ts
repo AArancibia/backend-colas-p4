@@ -15,8 +15,6 @@ export const dbOptions: TypeOrmModuleOptions = {
   database: process.env.TYPEORM_DATABASE,
   synchronize: Boolean(process.env.TYPEORM_SYNCHRONIZE),
   logging: Boolean(process.env.TYPEORM_LOGGING),
-  ssl: {
-    rejectUnauthorized: false,
-  },
+  ssl: true,
   autoLoadEntities: true,
 };
