@@ -3,11 +3,9 @@ import {
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
-  BeforeInsert,
 } from 'typeorm';
 import { Ventanilla } from '../ventanilla/ventanilla.entity';
 import * as jwt from 'jsonwebtoken';
-import * as bcrypt from 'bcryptjs';
 
 @Entity('tb_usuario')
 export class Usuario {
@@ -17,7 +15,7 @@ export class Usuario {
   @Column()
   username: string;
 
-  @Column()
+  @Column({nullable: true})
   password: string;
 
   @Column('boolean', {
@@ -35,11 +33,6 @@ export class Usuario {
 
   @OneToMany(type => Ventanilla, ventanilla => ventanilla.id)
   ventanillas: Ventanilla[];
-
-  @BeforeInsert()
-  async encriptarPassword() {
-    return (this.password = await bcrypt.hash(this.password, 10));
-  }
 
   get token() {
     const { idusuario, username } = this;

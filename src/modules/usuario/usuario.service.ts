@@ -1,12 +1,10 @@
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-
 import { Like, Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 
 import { Usuario } from './usuario.entity';
-import { UsuarioRO, UsuarioDTO } from './usuario.dto';
-import { VentanillaService } from '../ventanilla/ventanilla.service';
+import { UsuarioRO, UsuarioDTO, UsuarioRegisterDTO } from './usuario.dto';
 
 @Injectable()
 export class UsuarioService {
@@ -29,28 +27,31 @@ export class UsuarioService {
     return usuarios.map(usuario => usuario.toResponseObject(false));
   }
 
-  async registrar(auth: UsuarioDTO): Promise<UsuarioRO> {
+  async registrar(auth: UsuarioRegisterDTO): Promise<UsuarioRO> {
     const { username } = auth;
-    let usuario = await this.usuarioRepository.findOne({ username });
-    if (usuario)
+    const usuario = await this.usuarioRepository.findOne({ where: { username } });
+    if (usuario) {
       throw new HttpException(
         `El usuario ya se encuentra en la base de datos`,
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
-    const nuevoUsuario = await this.usuarioRepository.create({
+    }
+    const nuevoUsuario = this.usuarioRepository.create({
       ...auth,
+      idpersonal: 0,
     });
     await this.usuarioRepository.save(nuevoUsuario);
     return nuevoUsuario.toResponseObject(false);
   }
 
   async login({ username, password }: UsuarioDTO): Promise<UsuarioRO> {
-    const usuario = await this.usuarioRepository.findOne({ username });
-    if (!usuario)
+    const usuario = await this.usuarioRepository.findOne({ where: { username } });
+    if (!usuario) {
       throw new HttpException(
         `El usuario no se encuentra en la base de datos`,
         HttpStatus.NOT_FOUND,
       );
+    }
     if (!(await bcrypt.compare(password, usuario.password))) {
       throw new HttpException(
         `La constraseña es incorrecta`,
@@ -58,5 +59,18 @@ export class UsuarioService {
       );
     }
     return usuario.toResponseObject(true);
+  }
+
+  async getUser({ username }): Promise<UsuarioRO> {
+    const usuario = await this.usuarioRepository.findOne({
+      where: { username },
+    });
+    if (!usuario) {
+      throw new HttpException(
+        `El usuario no se encuentra en la base de datos`,
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    return usuario.toResponseObject(false);
   }
 }

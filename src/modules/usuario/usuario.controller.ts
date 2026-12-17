@@ -1,10 +1,10 @@
-import { Controller, Get, Param, Post, Body, HttpCode } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { UsuarioService } from './usuario.service';
-import { ApiUseTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { UsuarioRO, UsuarioDTO } from './usuario.dto';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { UsuarioDTO, UsuarioRegisterDTO, UsuarioRO } from './usuario.dto';
 import { VentanillaService } from '../ventanilla/ventanilla.service';
 
-@ApiUseTags('Usuario')
+@ApiTags('Usuario')
 @Controller('usuario')
 export class UsuarioController {
   constructor(
@@ -13,7 +13,7 @@ export class UsuarioController {
   ) {}
 
   @Post('registrar')
-  crearUsuario(@Body() auth: UsuarioDTO) {
+  crearUsuario(@Body() auth: UsuarioRegisterDTO) {
     return this.usuarioService.registrar(auth);
   }
 
@@ -28,8 +28,18 @@ export class UsuarioController {
     return usuario;
   }
 
+  @HttpCode(200)
+  @Post('information/:username')
+  async getUserInformation(@Param('username') username: string) {
+    const usuario: any = await this.usuarioService.getUser({ username });
+    usuario.ventanilla = await this.ventanillaService.obtenerVentanillaporIdUsuario(
+      usuario.idusuario,
+    );
+    return usuario;
+  }
+
   @ApiOperation({
-    title: 'Filtro Usuarios',
+    summary: 'Filtro Usuarios',
     description: 'Consulta para buscar Usuario por username',
   })
   @ApiResponse({
@@ -44,7 +54,7 @@ export class UsuarioController {
   }
 
   @ApiOperation({
-    title: 'Listar Usuarios',
+    summary: 'Listar Usuarios',
     description: 'Consulta para obtener los usuarios',
   })
   @ApiResponse({
